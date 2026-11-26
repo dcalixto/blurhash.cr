@@ -1,17 +1,17 @@
 module Blurhash::Utils
   extend self
 
-  def multiply_basis(x_component : Int, y_component : Int, canvas : StumpyCore::Canvas) : RGB
+  def multiply_basis(x_component : Int, y_component : Int, source : Blurhash::Source) : RGB
     r, g, b = 0.0, 0.0, 0.0
 
-    width = canvas.width
-    height = canvas.height
+    width = source.width
+    height = source.height
 
     (0...width).each do |x|
       (0...height).each do |y|
         basis = Math.cos(Math::PI * x_component * x / width) *
                 Math.cos(Math::PI * y_component * y / height)
-        color = canvas[x, y].to_rgb8
+        color = source.rgb(x, y)
         color.tap do |rgb|
           r += basis * SRGB.to_linear(rgb[0])
           g += basis * SRGB.to_linear(rgb[1])
@@ -20,8 +20,13 @@ module Blurhash::Utils
       end
     end
 
-    normalisation = (x_component.zero? && x_component.zero?) ? 1.0 : 2.0
-    scale = normalisation / (width * height)
+    # Normalização canônica do blurhash: 1 apenas para o componente DC (0, 0).
+    # A versão original comparava `x_component` com ele mesmo
+    # (`x_component.zero? && x_component.zero?`), então os componentes (0, y>0)
+    # saíam com metade do peso e o hash não batia com os decoders oficiais
+    # (C/JS/Dart) — o placeholder aparecia com menos detalhe vertical.
+    normalisation = (x_component.zero? && y_component.zero?) ? 1.0 : 2.0
+    scale = normalisation / (width.to_f * height)
 
     RGB.new(r * scale, g * scale, b * scale)
   end

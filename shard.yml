@@ -1,16 +1,21 @@
 name: blurhash
-version: 0.1.1
+version: 0.2.0
 
 authors:
   - Sijawusz Pur Rahnama <sija@sija.pl>
 
+# Notas do fork (dcalixto):
+#   * decodifica apenas PNG; para JPEG/WebP/vídeo use a sobrecarga de pixels;
+#   * `stumpy_jpeg` removido: é de 2019 e levanta "Unsupported marker 216" em
+#     JPEG com EXIF/miniatura embutida (justamente foto de celular). Também
+#     arrastava o shard `matrix`;
+#   * `stumpy_png` por faixa de versão em vez de `branch: master`, para conviver
+#     com projetos que já o pinam por tag (o resolver do shards não unifica
+#     branch com requisito de versão).
 dependencies:
   stumpy_png:
     github: stumpycr/stumpy_png
-    branch: master
-  stumpy_jpeg:
-    github: stumpycr/stumpy_jpeg
-    branch: master
+    version: ">= 4.5.2"
 
 development_dependencies:
   ameba:
